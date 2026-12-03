@@ -182,7 +182,7 @@ D.2 is done when all of these pass.
 - Pushing to `main` redeploys the API only when `apps/api/`, `packages/shared/`, `pnpm-lock.yaml` or `railway.json` change.
 - New migrations apply automatically on start. If a migration fails, the new version never goes live and the old one keeps running.
 - Pushing to `main` redeploys the web app only when `apps/web/`, `packages/shared/`, `pnpm-lock.yaml`,
-  the root `package.json` or `pnpm-workspace.yaml` change (Vercel's `ignoreCommand` in `vercel.json`).
+  the root `package.json` or `pnpm-workspace.yaml` change (Vercel's `ignoreCommand` in `vercel.json` compares with the last deployed commit).
   Other branches get a preview URL, which can't log in (see D.2 step 1).
 - Step D.4 adds GitHub Actions and turns on Railway's **Wait for CI**, so only green commits deploy.
 
