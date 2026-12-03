@@ -17,6 +17,11 @@ export interface AppOptions {
   secureCookies?: boolean;
   /** Override the login rate limit (default 5 per minute per IP). */
   loginRateLimit?: RateLimitOptions;
+  /**
+   * Trust one proxy hop (Railway's edge) so `req.ip` is the client from X-Forwarded-For.
+   * Without it every request looks like the proxy and shares one login rate limit.
+   */
+  trustProxy?: boolean;
 }
 
 export function createApp({
@@ -25,10 +30,12 @@ export function createApp({
   checkDb,
   secureCookies = false,
   loginRateLimit,
+  trustProxy = false,
 }: AppOptions) {
   const app = express();
 
   app.disable('x-powered-by');
+  if (trustProxy) app.set('trust proxy', 1);
   app.use(cors({ origin: webOrigins, credentials: true }));
   app.use(express.json());
 

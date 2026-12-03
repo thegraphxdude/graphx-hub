@@ -125,6 +125,20 @@ describe('POST /auth/login', () => {
     expect(blocked.status).toBe(429);
     expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
   });
+
+  it('behind a proxy (trustProxy), limits each client IP separately', async () => {
+    const app = createApp({ webOrigins: [], prisma, checkDb: async () => true, trustProxy: true });
+    const attempt = (ip: string) =>
+      request(app)
+        .post('/auth/login')
+        .set('X-Forwarded-For', ip)
+        .send({ email: EMAIL, password: 'nope' });
+
+    for (let i = 0; i < 5; i++) expect((await attempt('203.0.113.1')).status).toBe(401);
+    expect((await attempt('203.0.113.1')).status).toBe(429);
+    // Another client behind the same proxy is not locked out.
+    expect((await attempt('203.0.113.2')).status).toBe(401);
+  });
 });
 
 describe('GET /auth/me', () => {

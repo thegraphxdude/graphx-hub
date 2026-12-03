@@ -9,7 +9,7 @@ export interface RateLimitOptions {
 
 /**
  * Fixed-window, per-IP rate limiter kept in memory (resets when the API restarts).
- * Fine for a single API process; behind a proxy in production, set Express `trust proxy` so `req.ip` is the client.
+ * Fine for a single API process; behind a proxy in production, `createApp({ trustProxy })` makes `req.ip` the client.
  */
 export function createRateLimiter({ limit, windowMs }: RateLimitOptions): RequestHandler {
   const hits = new Map<string, { count: number; resetAt: number }>();
