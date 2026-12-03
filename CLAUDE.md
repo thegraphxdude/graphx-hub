@@ -118,3 +118,5 @@ Mockup numbers are sample data and are not always consistent with each other; ne
 - 2026-12-02 — Auth: no `express-rate-limit` / `cookie-parser`; login rate limit (in memory, resets on API restart) and cookie parsing are hand-rolled. Session cookie `gx_session`, 30-day sliding expiry; only a SHA-256 hash of the token is stored.
 - 2026-12-02 — Web uses `react-router` (not `-dom`) pinned to `^7`, because v8 needs React 19 and the stack is React 18. TanStack Query v5.
 - 2026-12-02 — Step 1.4 split into 1.4a (tokens + display components) and 1.4b (interactive components). `/dev/ui` exists only in dev builds (`import.meta.env.DEV`), behind login.
+- 2026-12-02 — Status lines: Today shows only the date until streak is defined; section headers show no status line until real data exists.
+- 2026-12-02 — Tab bar remembers the last-used segment per section for the session (in memory). Segment switches replace history; tab switches push. Quick add sheet is a history entry so Android back closes it. No Playwright yet (added when e2e is needed).

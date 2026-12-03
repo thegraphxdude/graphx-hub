@@ -52,7 +52,7 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 
 ### 1.4 Design tokens + UI kit (split into 1.4a + 1.4b on 2026-12-02)
 
-### - [ ] 1.4a Tokens + display components
+### - [x] 1.4a Tokens + display components
 **Tasks**
 - Tailwind theme from the CLAUDE.md design system (colors, radii, Inter font).
 - Components in `apps/web/src/ui/`: `Card`, `SectionHeader` (status line + title), `ProgressBar`, `Ring` (conic, size + percent + center slot), `Chip`, `EmptyState`, `Skeleton`.
@@ -61,7 +61,7 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 **Done when**
 - `/dev/ui` renders these components at 390 px; typed; no a11y lint errors.
 
-### - [ ] 1.4b Interactive components
+### - [x] 1.4b Interactive components
 **Tasks**
 - Components in `apps/web/src/ui/`: `SegmentedControl` (accent color prop), `Button` (primary/secondary/ghost, accent prop), `NumberInput` (numeric keypad), `BottomSheet`; add them to `/dev/ui`.
 
@@ -373,3 +373,5 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 2026-12-02 — 1.2 — Prisma 7 + User model, init migration, seed from env, /health checks the database; tests use a separate graphx_hub_test DB.
 2026-12-02 — 1.3a — Session table, /auth/login|logout|me, requireAuth, in-memory login rate limit (5/min/IP); 30-day sliding session cookie.
 2026-12-02 — 1.3b — Login screen, auth guard (redirect + offline retry), Today placeholder with logout; tested on Pavel's phone, session survives closing the tab.
+2026-12-02 — 1.4a — Tailwind theme tokens, Inter, Card/SectionHeader/ProgressBar/Ring/Chip/EmptyState/Skeleton, dev-only /dev/ui gallery.
+2026-12-02 — 1.4b — SegmentedControl, Button, NumberInput, BottomSheet (focus trap, Escape, backdrop) added to /dev/ui.
