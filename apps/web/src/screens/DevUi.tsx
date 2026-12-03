@@ -1,12 +1,16 @@
 import { Dumbbell, Flame, Lightbulb, Wallet } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
+  BottomSheet,
+  Button,
   Card,
   Chip,
   EmptyState,
+  NumberInput,
   ProgressBar,
   Ring,
   SectionHeader,
+  SegmentedControl,
   Skeleton,
   SkeletonList,
   type Accent,
@@ -36,8 +40,34 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+const SEGMENTS = {
+  health: ['Workout', 'Food', 'Progress', 'Crew'],
+  money: ['Overview', 'Spending', 'Bills', 'Plan'],
+  studio: ['Projects', 'Ideas', 'Gear'],
+  neutral: ['Day', 'Week', 'Month'],
+} satisfies Record<Accent, string[]>;
+
+function SegmentDemo({ accent }: { accent: Accent }) {
+  const options = SEGMENTS[accent].map((label) => ({ value: label, label }));
+  const [value, setValue] = useState(SEGMENTS[accent][0] ?? '');
+  return (
+    <SegmentedControl
+      options={options}
+      value={value}
+      onChange={setValue}
+      accent={accent}
+      label={`${accent} sections`}
+    />
+  );
+}
+
 /** Dev-only gallery of the UI kit (route registered only when import.meta.env.DEV). */
 export default function DevUi() {
+  const [weight, setWeight] = useState('185');
+  const [reps, setReps] = useState('6');
+  const [amount, setAmount] = useState('');
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   return (
     <main className="mx-auto min-h-dvh max-w-[390px] px-[18px] pt-12 pb-24">
       <SectionHeader status="Dev · step 1.4" title="UI kit" />
@@ -51,6 +81,89 @@ export default function DevUi() {
             action={<Chip>+ New project</Chip>}
           />
         </Card>
+      </Section>
+
+      <Section title="SegmentedControl">
+        <div className="flex flex-col gap-3">
+          {ACCENTS.map((a) => (
+            <SegmentDemo key={a} accent={a} />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Button">
+        <div className="flex flex-col gap-3">
+          {ACCENTS.map((a) => (
+            <div key={a} className="flex flex-wrap gap-2">
+              <Button accent={a}>Start</Button>
+              <Button accent={a} variant="secondary">
+                Start
+              </Button>
+              <Button accent={a} variant="ghost">
+                Ghost
+              </Button>
+            </div>
+          ))}
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="secondary" size="lg">
+              Empty workout
+            </Button>
+            <Button variant="secondary" size="lg">
+              + New routine
+            </Button>
+          </div>
+          <Button accent="health" size="lg" fullWidth disabled>
+            Disabled
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="NumberInput">
+        <Card className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-3">
+            <NumberInput label="Weight" unit="lb" value={weight} onChange={setWeight} />
+            <NumberInput label="Reps" mode="numeric" value={reps} onChange={setReps} />
+          </div>
+          <NumberInput
+            label="Amount"
+            unit="CAD"
+            placeholder="0.00"
+            value={amount}
+            onChange={setAmount}
+          />
+          <NumberInput label="Hidden label" hideLabel unit="kcal" value="240" onChange={() => {}} />
+        </Card>
+      </Section>
+
+      <Section title="BottomSheet">
+        <Button variant="secondary" fullWidth onClick={() => setSheetOpen(true)}>
+          Open bottom sheet
+        </Button>
+        <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Quick add">
+          <p className="mb-3 text-[13px] font-semibold tracking-wide text-muted uppercase">
+            One-tap repeats
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Chip onClick={() => setSheetOpen(false)}>Protein shake � 240 kcal</Chip>
+            <Chip onClick={() => setSheetOpen(false)}>Gas � $60</Chip>
+          </div>
+          <NumberInput
+            className="mt-4"
+            label="Amount"
+            unit="CAD"
+            value={amount}
+            onChange={setAmount}
+          />
+          <Button
+            accent="money"
+            size="lg"
+            fullWidth
+            className="mt-4"
+            onClick={() => setSheetOpen(false)}
+          >
+            Save
+          </Button>
+        </BottomSheet>
       </Section>
 
       <Section title="Card">

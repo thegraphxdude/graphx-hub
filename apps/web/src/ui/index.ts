@@ -7,3 +7,7 @@ export { ProgressBar, clampPercent } from './ProgressBar';
 export { Ring } from './Ring';
 export { SectionHeader } from './SectionHeader';
 export { Skeleton, SkeletonList } from './Skeleton';
+export { BottomSheet } from './BottomSheet';
+export { Button, buttonClasses, type ButtonVariant } from './Button';
+export { NumberInput } from './NumberInput';
+export { SegmentedControl, type SegmentOption } from './SegmentedControl';

@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 
-/* Design tokens from CLAUDE.md → "Design system". Use these classes, never raw hex in components. */
-@theme {
+/* Design tokens from CLAUDE.md → "Design system". Use these classes, never raw hex in components.
+   `static` emits every variable, so inline styles (ring/bar fills like var(--color-protein)) work too. */
+@theme static {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces */
@@ -59,4 +60,22 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
