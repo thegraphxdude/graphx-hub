@@ -114,3 +114,5 @@ Mockup numbers are sample data and are not always consistent with each other; ne
 - 2026-12-02 — API tests run against a separate `graphx_hub_test` database (created + migrated by Vitest globalSetup), so `pnpm test` needs Docker running.
 - 2026-12-02 — Docker Postgres is on host port **5433**, because a native Windows Postgres already listens on 5432 on Pavel's PC.
 - 2026-12-02 — Mockup slips: the Money › Plan segments are missing "Plan", and the Quick add background says "Hey Pavel". Build Plan as the 4th segment and keep the "Today" title.
+- 2026-12-02 — Step 1.3 split into 1.3a (auth API) and 1.3b (login screen + guard, CHECKPOINT).
+- 2026-12-02 — Auth: no `express-rate-limit` / `cookie-parser`; login rate limit (in memory, resets on API restart) and cookie parsing are hand-rolled. Session cookie `gx_session`, 30-day sliding expiry; only a SHA-256 hash of the token is stored.

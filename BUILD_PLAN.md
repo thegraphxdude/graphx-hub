@@ -32,12 +32,20 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 **Done when**
 - Fresh clone + `docker compose up -d` + `pnpm db:migrate` + `pnpm db:seed` works; `/health` ok; test covers `/health`.
 
-### - [ ] 1.3 Auth — CHECKPOINT
+### 1.3 Auth (split into 1.3a + 1.3b on 2026-12-02)
+
+### - [ ] 1.3a Auth API
 **Tasks**
 - `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; argon2 hashes; httpOnly, Secure (in prod), SameSite=Lax session cookie; sessions table in Prisma.
 - `requireAuth` middleware; rate-limit login (5/min/IP).
-- Web: login screen at 390 px in the dark theme; redirect to `/today` after login; auth guard on all app routes; remember session.
 - Tests: login success/failure, protected route without cookie → 401.
+
+**Done when**
+- `pnpm typecheck` and `pnpm test` pass; the auth tests cover login, logout, `/auth/me`, rate limit and expired sessions.
+
+### - [ ] 1.3b Login screen + auth guard — CHECKPOINT
+**Tasks**
+- Web: login screen at 390 px in the dark theme; redirect to `/today` after login; auth guard on all app routes; remember session.
 
 **Done when**
 - Pavel can log in on his phone, close the tab, reopen, and still be logged in.
