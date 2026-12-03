@@ -5,6 +5,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!apps/web/.env.production
 .vite/
 playwright-report/
 test-results/
