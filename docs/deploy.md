@@ -277,13 +277,58 @@ backup is lost.
 
 ---
 
+## D.4 — CI/CD with GitHub Actions (click by click)
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request:
+lint, typecheck, tests (against a Postgres 16 service), the web production build, and a build of the
+backup image. Nothing deploys unless all of it passes:
+
+- **Web (Vercel)**: automatic deploys on `main` are off (`git.deploymentEnabled` in
+  `apps/web/vercel.json`). After the checks pass, the **Deploy web (Vercel)** job calls a Vercel
+  deploy hook. Branches other than `main` still get preview deploys.
+- **API and backup (Railway)**: both services have **Wait for CI** on, so Railway waits until the
+  GitHub checks for the commit pass, and skips the deploy if they fail.
+
+### 1. Vercel deploy hook
+1. Vercel › **graphx-hub** › **Settings** › **Git** › **Deploy Hooks**.
+2. **Name**: `ci-main`, **Branch**: `main` › **Create Hook**.
+3. Copy the URL (`https://api.vercel.com/v1/integrations/deploy/...`). Anyone with this URL can start
+   a deploy, so treat it like a password. It can't change code, though.
+
+### 2. GitHub secret
+1. **github.com/thegraphxdude/graphx-hub** › **Settings** › **Secrets and variables** › **Actions** ›
+   **New repository secret**.
+2. **Name**: `VERCEL_DEPLOY_HOOK_URL`, **Secret**: the hook URL › **Add secret**.
+
+### 3. Railway: Wait for CI
+1. Railway › **api** › **Settings** › **Source** (or **Deploy**) › turn on **Wait for CI** › save.
+2. Same for **backup**.
+   (If the toggle is missing, Railway needs the GitHub App to see check runs: **github.com/settings/installations**
+   › **Railway** › **Configure** and accept any new permissions it asks for.)
+
+### 4. Check
+1. GitHub › **Actions** › **CI** › the newest run on `main` › **Re-run all jobs** (the first run may have
+   failed **Deploy web** because the secret didn't exist yet).
+2. All three jobs turn green. In Vercel › **Deployments** a new production deployment appears, created by
+   the deploy hook. (It may show as skipped by the ignored build step if nothing in the web app changed. That's fine.)
+3. Next time you push a change to `apps/api`, Railway › **api** › **Deployments** shows it **Waiting for
+   CI** first, then building.
+
+### If CI fails
+- Open the red job in GitHub › **Actions** to see the failing step. Nothing was deployed. The previous
+  versions keep running.
+- Fix, push again. Or ask Claude to read the failing run (`gh run view --log-failed`).
+
+---
+
 ## Later deploys
-- Pushing to `main` redeploys the API only when `apps/api/`, `packages/shared/`, `pnpm-lock.yaml` or `railway.json` change.
+- Every push to `main` runs CI first (D.4). Only a green run deploys.
+- Railway redeploys the API only when `apps/api/`, `packages/shared/`, `pnpm-lock.yaml` or `railway.json`
+  change, and the backup service only when `ops/backup/` changes.
 - New migrations apply automatically on start. If a migration fails, the new version never goes live and the old one keeps running.
-- Pushing to `main` redeploys the web app only when `apps/web/`, `packages/shared/`, `pnpm-lock.yaml`,
-  the root `package.json` or `pnpm-workspace.yaml` change (Vercel's `ignoreCommand` in `vercel.json` compares with the last deployed commit).
-  Other branches get a preview URL, which can't log in (see D.2 step 1).
-- Step D.4 adds GitHub Actions and turns on Railway's **Wait for CI**, so only green commits deploy.
+- The web app redeploys when CI calls the deploy hook. Vercel still skips the build if nothing in
+  `apps/web/`, `packages/shared/`, `pnpm-lock.yaml`, the root `package.json` or `pnpm-workspace.yaml`
+  changed since the last deploy. Other branches get a preview URL, which can't log in (see D.2 step 1).
 
 ## Test the image locally
 ```bash
