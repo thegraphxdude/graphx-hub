@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+
+/* Full design tokens arrive in step 1.4. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: #0e0f12;
+  --color-card: #17181d;
+  --color-card-border: #23252c;
+  --color-text: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-health: #4ade80;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}

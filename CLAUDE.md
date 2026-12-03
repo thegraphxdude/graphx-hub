@@ -79,7 +79,7 @@ Mockup numbers are sample data and are not always consistent with each other; ne
 
 - **Monorepo (pnpm workspaces):** `apps/web`, `apps/api`, `packages/shared`
 - **Web:** React 18 + TypeScript + Vite, Tailwind CSS, React Router, TanStack Query, Recharts, lucide-react, vite-plugin-pwa, Dexie (IndexedDB) for offline, @zxing/browser for barcodes
-- **API:** Node 20 + Express + TypeScript, Prisma, PostgreSQL 16, Zod (schemas in `packages/shared`), argon2, httpOnly session cookies
+- **API:** Node 22 + Express + TypeScript, Prisma, PostgreSQL 16, Zod (schemas in `packages/shared`), argon2, httpOnly session cookies
 - **Food data:** Open Food Facts API, proxied and cached by our API (send a proper User-Agent)
 - **Tests:** Vitest (unit), Supertest (API), Playwright with a mobile viewport (e2e)
 - **Local:** Docker Compose for Postgres
@@ -103,6 +103,7 @@ Mockup numbers are sample data and are not always consistent with each other; ne
 
 - (Claude Code: add decisions here as Pavel makes them, with the date.)
 - 2026-12-02 — Default git branch is `main`.
+- 2026-12-02 — Node 22 (pinned in `.nvmrc` and `engines`). Step 1.1 stays one step. Extra deps approved: tsx, cors, dotenv, typescript-eslint, eslint-plugin-react-hooks, eslint-plugin-jsx-a11y, jsdom, @testing-library/react, Tailwind v4 via @tailwindcss/vite.
 - 2026-12-02 — Focus on mobile. Desktop segment lists (Health Body/Trends/Program, Money Transactions/Budgets/Accounts/Income) are undecided; ask before step 5.3.
 - 2026-12-02 — Weight chart is a 7-day-average line with raw dots on every screen, desktop included (ignore the desktop bar chart).
 - 2026-12-02 — Weekly program is its own table (`RoutineSchedule`, one row per weekday, routine or rest) instead of `Routine.dayOfWeek`.
