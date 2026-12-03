@@ -114,6 +114,15 @@ describe('login screen', () => {
   });
 });
 
+describe('dev UI kit', () => {
+  it('renders the /dev/ui gallery in dev builds', async () => {
+    stubApi(() => json({ user: USER }));
+    renderAt('/dev/ui');
+    expect(await screen.findByRole('heading', { name: 'UI kit' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Calories 47% of goal' })).toBeTruthy();
+  });
+});
+
 describe('formatToday', () => {
   it('uses the America/Winnipeg date', () => {
     // 03:00 UTC on Dec 3 is still 9 pm on Wed, Dec 2 in Winnipeg.
