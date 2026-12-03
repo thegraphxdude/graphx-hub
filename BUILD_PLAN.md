@@ -22,7 +22,7 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 - `pnpm dev` starts both apps with no errors; `pnpm typecheck` and `pnpm test` pass (one sample test each).
 - Print the LAN URL for the phone in the report.
 
-### - [ ] 1.2 Database + Prisma
+### - [x] 1.2 Database + Prisma
 **Tasks**
 - Prisma in `apps/api`; `User` model (id, email unique, passwordHash, name, createdAt, updatedAt).
 - First migration; seed script that creates Pavel's account from env vars `SEED_EMAIL` / `SEED_PASSWORD`.
@@ -353,3 +353,4 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 ## Progress log
 <!-- Claude Code: add one line per approved step: YYYY-MM-DD — step — short note -->
 2026-12-02 — 1.1 — pnpm monorepo (web/api/shared), Postgres 16 in Docker, lint/typecheck/tests green; API allows LAN origins in dev for the phone.
+2026-12-02 — 1.2 — Prisma 7 + User model, init migration, seed from env, /health checks the database; tests use a separate graphx_hub_test DB.
