@@ -28,7 +28,8 @@ try {
     update: { passwordHash, name },
     create: { email, passwordHash, name },
   });
-  console.log(`Seeded user ${user.email} (${user.id})`);
+  const host = new URL(databaseUrl).host; // host only: never print the password
+  console.log(`Seeded user ${user.email} (${user.id}) in the database at ${host}`);
 } finally {
   await prisma.$disconnect();
 }

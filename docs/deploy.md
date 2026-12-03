@@ -88,13 +88,16 @@ On every start the container runs `prisma migrate deploy` and then the API. Rail
 3. In PowerShell at the repo root (use a strong password, different from your local dev one). Railway's
    Postgres only accepts encrypted connections, so add `?sslmode=require&uselibpqcompat=true` to the URL:
    ```powershell
-   $env:DATABASE_URL = "<DATABASE_PUBLIC_URL>?sslmode=require&uselibpqcompat=true"
-   $env:SEED_EMAIL = "<your login email>"
-   $env:SEED_PASSWORD = "<strong password>"
+   $env:DATABASE_URL = '<DATABASE_PUBLIC_URL>?sslmode=require&uselibpqcompat=true'
+   $env:SEED_EMAIL = '<your login email>'
+   $env:SEED_PASSWORD = '<strong password>'
    pnpm db:seed
    Remove-Item Env:DATABASE_URL, Env:SEED_EMAIL, Env:SEED_PASSWORD
    ```
-   It prints `Seeded user ...`. Environment variables you set in the shell win over `apps/api/.env`.
+   Use **single quotes**: inside double quotes PowerShell changes `$` and backticks, so a password
+   like `Pa$$word` would be saved as something else. If your password contains a single quote, type it twice (`''`).
+   It prints `Seeded user ... in the database at xxxx.proxy.rlwy.net:NNNNN`. If it says `localhost:5433`, it
+   seeded your local Docker database instead: check the URL and run it again. Environment variables you set in the shell win over `apps/api/.env`.
    Re-running it later resets the password.
 4. Close the PowerShell window afterwards, so the URL and password are gone from the session.
 5. Turn public access off again: **Postgres** › **Settings** › **Networking** › delete the TCP Proxy.
