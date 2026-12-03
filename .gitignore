@@ -9,3 +9,6 @@ coverage/
 playwright-report/
 test-results/
 *.log
+
+# Prisma generated client
+apps/api/src/generated/

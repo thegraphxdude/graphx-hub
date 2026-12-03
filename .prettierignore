@@ -4,3 +4,5 @@ coverage
 pnpm-lock.yaml
 docs
 *.md
+apps/api/src/generated
+apps/api/prisma/migrations

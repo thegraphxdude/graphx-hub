@@ -110,4 +110,7 @@ Mockup numbers are sample data and are not always consistent with each other; ne
 - 2026-12-02 — Quick add "One-tap repeats": food chips in step 2.7, expense chips in step 3.3.
 - 2026-12-02 — Focus session copy ("Blocks distracting apps") left as in the mockup for now; revisit in step 4.6, since a PWA cannot block apps.
 - 2026-12-02 — Diet phase ("Cut · week 9 of 17") and streak definition are deferred; don't build them until Pavel defines them.
+- 2026-12-02 — Prisma 7 with the driver adapter (`@prisma/adapter-pg` + `pg`, approved extra deps); generated client in `apps/api/src/generated/prisma` (gitignored, made by `postinstall`). Note: npm's `latest` tag for `prisma` is an 8.0 RC, so keep all Prisma packages pinned to `^7`.
+- 2026-12-02 — API tests run against a separate `graphx_hub_test` database (created + migrated by Vitest globalSetup), so `pnpm test` needs Docker running.
+- 2026-12-02 — Docker Postgres is on host port **5433**, because a native Windows Postgres already listens on 5432 on Pavel's PC.
 - 2026-12-02 — Mockup slips: the Money › Plan segments are missing "Plan", and the Quick add background says "Hey Pavel". Build Plan as the 4th segment and keep the "Today" title.
