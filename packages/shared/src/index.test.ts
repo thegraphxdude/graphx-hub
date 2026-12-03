@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { pingResponseSchema } from './index';
+import { healthResponseSchema } from './index';
 
-describe('pingResponseSchema', () => {
-  it('accepts { ok: true }', () => {
-    expect(pingResponseSchema.parse({ ok: true })).toEqual({ ok: true });
+describe('healthResponseSchema', () => {
+  it('accepts a healthy response', () => {
+    expect(healthResponseSchema.parse({ ok: true, db: true })).toEqual({ ok: true, db: true });
   });
 
-  it('rejects anything else', () => {
-    expect(pingResponseSchema.safeParse({ ok: false }).success).toBe(false);
+  it('accepts a DB-down response', () => {
+    expect(healthResponseSchema.parse({ ok: false, db: false })).toEqual({ ok: false, db: false });
+  });
+
+  it('rejects a response without db', () => {
+    expect(healthResponseSchema.safeParse({ ok: true }).success).toBe(false);
   });
 });

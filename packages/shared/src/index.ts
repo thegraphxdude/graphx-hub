@@ -1,8 +1,9 @@
 import { z } from 'zod';
 
-/** Response of the API's liveness check. Replaced by the real /health schema in step 1.2. */
-export const pingResponseSchema = z.object({
-  ok: z.literal(true),
+/** Response of `GET /health`: the API is up and Postgres answered a query. */
+export const healthResponseSchema = z.object({
+  ok: z.boolean(),
+  db: z.boolean(),
 });
 
-export type PingResponse = z.infer<typeof pingResponseSchema>;
+export type HealthResponse = z.infer<typeof healthResponseSchema>;

@@ -1,25 +1,41 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { createApp } from './app';
+import { checkDb, createPrisma } from './db';
 import { DEV_LAN_ORIGIN } from './origins';
 
-const app = createApp({ webOrigins: ['http://localhost:5173'] });
+const prisma = createPrisma(process.env.DATABASE_URL!);
+afterAll(() => prisma.$disconnect());
 
-describe('GET /ping', () => {
-  it('returns { ok: true }', async () => {
-    const res = await request(app).get('/ping');
+const app = createApp({
+  webOrigins: ['http://localhost:5173'],
+  checkDb: () => checkDb(prisma),
+});
+
+describe('GET /health', () => {
+  it('returns { ok: true, db: true } when the database answers', async () => {
+    const res = await request(app).get('/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true });
+    expect(res.body).toEqual({ ok: true, db: true });
+  });
+
+  it('returns 503 { ok: false, db: false } when the database is unreachable', async () => {
+    const unreachable = createPrisma('postgresql://nobody:nothing@127.0.0.1:1/none');
+    const downApp = createApp({ webOrigins: [], checkDb: () => checkDb(unreachable) });
+    const res = await request(downApp).get('/health');
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ ok: false, db: false });
+    await unreachable.$disconnect();
   });
 
   it('allows the web origin with credentials', async () => {
-    const res = await request(app).get('/ping').set('Origin', 'http://localhost:5173');
+    const res = await request(app).get('/health').set('Origin', 'http://localhost:5173');
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:5173');
     expect(res.headers['access-control-allow-credentials']).toBe('true');
   });
 
   it('does not allow other origins', async () => {
-    const res = await request(app).get('/ping').set('Origin', 'http://evil.example');
+    const res = await request(app).get('/health').set('Origin', 'http://evil.example');
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
@@ -40,8 +56,8 @@ describe('DEV_LAN_ORIGIN', () => {
   ])('rejects %s', (origin) => expect(DEV_LAN_ORIGIN.test(origin)).toBe(false));
 
   it('lets the phone call the API in dev', async () => {
-    const lanApp = createApp({ webOrigins: [DEV_LAN_ORIGIN] });
-    const res = await request(lanApp).get('/ping').set('Origin', 'http://192.168.2.11:5173');
+    const lanApp = createApp({ webOrigins: [DEV_LAN_ORIGIN], checkDb: async () => true });
+    const res = await request(lanApp).get('/health').set('Origin', 'http://192.168.2.11:5173');
     expect(res.headers['access-control-allow-origin']).toBe('http://192.168.2.11:5173');
   });
 });
