@@ -47,6 +47,9 @@ On every start the container runs `prisma migrate deploy` and then the API. Rail
 ### 2. Project + API service
 1. **New Project** › **Deploy from GitHub repo**.
 2. If asked, **Configure GitHub App** and allow access to `thegraphxdude/graphx-hub`.
+   The repo is private: if Railway says it "can't find this repository", open
+   **github.com/settings/installations** › **Railway** › **Configure** › **Repository access** › add
+   **graphx-hub** › **Save**, then start **Deploy from GitHub repo** again and pick it from the list.
 3. Pick **graphx-hub**. Railway creates a service and starts a build. It will fail until the variables are set, which is expected.
 4. Click the service › **Settings** › rename it to **api**.
 5. Still in **Settings**, check **Source › Branch** is `main`, and **Config-as-code** shows `railway.json`.
@@ -68,7 +71,8 @@ On every start the container runs `prisma migrate deploy` and then the API. Rail
 
 ### 5. Custom domain `api.thegraphxdude.com`
 1. **api** › **Settings** › **Networking** › **Public Networking** › **+ Custom Domain**.
-2. Enter `api.thegraphxdude.com`. For the port, pick the one from the deploy log (Railway usually suggests it).
+2. Enter `api.thegraphxdude.com` (**api**, not `hub`, which is the web app in D.2). Port: **8080** (the `PORT`
+   Railway gives the service; the deploy log line `API listening on http://localhost:8080` confirms it).
 3. Railway shows DNS records to add: a **CNAME** (`api` → something like `xxxx.up.railway.app`) and possibly a **TXT** record for verification. Keep that tab open.
 4. In a new tab: **vercel.com** › your account › **Domains** › **thegraphxdude.com** (or **Settings › Domains**, then the domain) › **DNS Records**.
 5. Add each record Railway showed:
@@ -77,10 +81,14 @@ On every start the container runs `prisma migrate deploy` and then the API. Rail
 6. Back in Railway, wait until the domain shows a green check (usually a few minutes; HTTPS certificate is automatic).
 
 ### 6. Create your account (once, from your PC)
-1. Railway › **Postgres** › **Variables** › copy **`DATABASE_PUBLIC_URL`** (click the eye, then copy).
-2. In PowerShell at the repo root (use a strong password, different from your local dev one):
+1. The database is private by default. Turn public access on for a moment:
+   **Postgres** › **Settings** › **Networking** › **TCP Proxy** (port 5432).
+2. **Postgres** › **Variables** › copy **`DATABASE_PUBLIC_URL`** (contains `proxy.rlwy.net`; the plain
+   `DATABASE_URL` with `railway.internal` only works inside Railway).
+3. In PowerShell at the repo root (use a strong password, different from your local dev one). Railway's
+   Postgres only accepts encrypted connections, so add `?sslmode=require&uselibpqcompat=true` to the URL:
    ```powershell
-   $env:DATABASE_URL = "<paste DATABASE_PUBLIC_URL>"
+   $env:DATABASE_URL = "<DATABASE_PUBLIC_URL>?sslmode=require&uselibpqcompat=true"
    $env:SEED_EMAIL = "<your login email>"
    $env:SEED_PASSWORD = "<strong password>"
    pnpm db:seed
@@ -88,7 +96,12 @@ On every start the container runs `prisma migrate deploy` and then the API. Rail
    ```
    It prints `Seeded user ...`. Environment variables you set in the shell win over `apps/api/.env`.
    Re-running it later resets the password.
-3. Close the PowerShell window afterwards, so the URL and password are gone from the session.
+4. Close the PowerShell window afterwards, so the URL and password are gone from the session.
+5. Turn public access off again: **Postgres** › **Settings** › **Networking** › delete the TCP Proxy.
+   The API uses Railway's private network and doesn't need it.
+
+Never paste database URLs or passwords into chats or tickets. If one leaks, regenerate the Postgres
+password in Railway and redeploy the API.
 
 ### 7. Check
 - Open **https://api.thegraphxdude.com/health** and it should show `{"ok":true,"db":true}`.

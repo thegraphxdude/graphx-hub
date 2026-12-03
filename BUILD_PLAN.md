@@ -353,7 +353,7 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 
 ## Deployment (do after 1.5; required before Phase 2 is approved)
 
-### - [ ] D.1 API + database (Railway or Render)
+### - [x] D.1 API + database (Railway or Render)
 **Tasks**: Dockerfile for `apps/api`; start runs `prisma migrate deploy`; health check `/health`; env vars documented in `docs/deploy.md` (DATABASE_URL, SESSION_SECRET, WEB_ORIGIN, OFF_USER_AGENT, STORAGE_*, VAPID_*). Write click-by-click steps for Pavel.
 
 ### - [ ] D.2 Web (Cloudflare Pages or Vercel)
@@ -376,3 +376,4 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 2026-12-02 — 1.4a — Tailwind theme tokens, Inter, Card/SectionHeader/ProgressBar/Ring/Chip/EmptyState/Skeleton, dev-only /dev/ui gallery.
 2026-12-02 — 1.4b — SegmentedControl, Button, NumberInput, BottomSheet (focus trap, Escape, backdrop) added to /dev/ui.
 2026-12-02 — 1.5 — App shell: tab bar, section segments (remembered per session), Quick add sheet + tile placeholders; Android back closes the sheet first; tested on Pavel's phone.
+2026-12-02 — D.1 — API + Postgres 18 on Railway at https://api.thegraphxdude.com (Dockerfile, migrate on start, /health check); trust proxy for the login rate limit; Pavel's account seeded.
