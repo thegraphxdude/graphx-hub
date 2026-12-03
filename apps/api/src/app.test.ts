@@ -45,6 +45,30 @@ describe('GET /health', () => {
   });
 });
 
+describe('CORS with the production web origin', () => {
+  const HUB = 'https://hub.thegraphxdude.com';
+  const prodApp = createApp({ webOrigins: [HUB], prisma, checkDb: () => checkDb(prisma) });
+
+  it('answers the login preflight from the hub with credentials allowed', async () => {
+    const res = await request(prodApp)
+      .options('/auth/login')
+      .set('Origin', HUB)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type');
+    expect(res.status).toBe(204);
+    expect(res.headers['access-control-allow-origin']).toBe(HUB);
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+    expect(res.headers['access-control-allow-methods']).toContain('POST');
+  });
+
+  it('does not allow Vercel preview URLs or the dev server', async () => {
+    for (const origin of ['https://graphx-hub-git-main.vercel.app', 'http://localhost:5173']) {
+      const res = await request(prodApp).get('/health').set('Origin', origin);
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    }
+  });
+});
+
 describe('DEV_LAN_ORIGIN', () => {
   it.each([
     'http://localhost:5173',
