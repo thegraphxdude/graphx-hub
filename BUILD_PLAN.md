@@ -34,7 +34,7 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 
 ### 1.3 Auth (split into 1.3a + 1.3b on 2026-12-02)
 
-### - [ ] 1.3a Auth API
+### - [x] 1.3a Auth API
 **Tasks**
 - `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`; argon2 hashes; httpOnly, Secure (in prod), SameSite=Lax session cookie; sessions table in Prisma.
 - `requireAuth` middleware; rate-limit login (5/min/IP).
@@ -362,3 +362,4 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 <!-- Claude Code: add one line per approved step: YYYY-MM-DD — step — short note -->
 2026-12-02 — 1.1 — pnpm monorepo (web/api/shared), Postgres 16 in Docker, lint/typecheck/tests green; API allows LAN origins in dev for the phone.
 2026-12-02 — 1.2 — Prisma 7 + User model, init migration, seed from env, /health checks the database; tests use a separate graphx_hub_test DB.
+2026-12-02 — 1.3a — Session table, /auth/login|logout|me, requireAuth, in-memory login rate limit (5/min/IP); 30-day sliding session cookie.
