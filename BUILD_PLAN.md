@@ -356,7 +356,7 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 ### - [x] D.1 API + database (Railway or Render)
 **Tasks**: Dockerfile for `apps/api`; start runs `prisma migrate deploy`; health check `/health`; env vars documented in `docs/deploy.md` (DATABASE_URL, SESSION_SECRET, WEB_ORIGIN, OFF_USER_AGENT, STORAGE_*, VAPID_*). Write click-by-click steps for Pavel.
 
-### - [ ] D.2 Web (Cloudflare Pages or Vercel)
+### - [x] D.2 Web (Cloudflare Pages or Vercel)
 **Tasks**: build config, `VITE_API_URL`, SPA fallback; cookies + CORS correct across domains (prefer same-site subdomains, e.g. `hub.` and `api.` on one domain).
 
 ### - [ ] D.3 Backups
@@ -377,3 +377,4 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 2026-12-02 — 1.4b — SegmentedControl, Button, NumberInput, BottomSheet (focus trap, Escape, backdrop) added to /dev/ui.
 2026-12-02 — 1.5 — App shell: tab bar, section segments (remembered per session), Quick add sheet + tile placeholders; Android back closes the sheet first; tested on Pavel's phone.
 2026-12-02 — D.1 — API + Postgres 18 on Railway at https://api.thegraphxdude.com (Dockerfile, migrate on start, /health check); trust proxy for the login rate limit; Pavel's account seeded.
+2026-12-02 — D.2 — Web on Vercel at https://hub.thegraphxdude.com (vercel.json SPA fallback + caching, committed .env.production, build fails without VITE_API_URL); live account re-seeded (first seed had hit local DB); login tested on Pavel's phone.
