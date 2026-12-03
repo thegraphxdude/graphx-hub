@@ -1,0 +1,77 @@
+# Step D.4: lint, typecheck, test and build on every push and pull request.
+# Deploys happen only after this passes:
+#   - API + backup (Railway): each service has "Wait for CI" on, so Railway waits for these checks.
+#   - Web (Vercel): auto-deploys on main are off (apps/web/vercel.json); the deploy-web job below
+#     calls Vercel's deploy hook once everything is green.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: graphx
+          POSTGRES_PASSWORD: graphx
+          POSTGRES_DB: graphx_hub
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U graphx -d graphx_hub"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://graphx:graphx@localhost:5433/graphx_hub
+      TEST_DATABASE_URL: postgresql://graphx:graphx@localhost:5433/graphx_hub_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4 # version from "packageManager" in package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter web build
+
+  backup-image:
+    name: Backup image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -f ops/backup/Dockerfile -t graphx-backup .
+      - run: docker run --rm graphx-backup sh -c 'pg_dump --version && aws --version'
+
+  deploy-web:
+    name: Deploy web (Vercel)
+    needs: [check, backup-image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Secret VERCEL_DEPLOY_HOOK_URL is not set (docs/deploy.md, D.4)."
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Vercel deploy started for main. Vercel skips the build if nothing in the web app changed."
