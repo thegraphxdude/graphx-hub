@@ -43,7 +43,7 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 **Done when**
 - `pnpm typecheck` and `pnpm test` pass; the auth tests cover login, logout, `/auth/me`, rate limit and expired sessions.
 
-### - [ ] 1.3b Login screen + auth guard — CHECKPOINT
+### - [x] 1.3b Login screen + auth guard — CHECKPOINT
 **Tasks**
 - Web: login screen at 390 px in the dark theme; redirect to `/today` after login; auth guard on all app routes; remember session.
 
@@ -363,3 +363,4 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 2026-12-02 — 1.1 — pnpm monorepo (web/api/shared), Postgres 16 in Docker, lint/typecheck/tests green; API allows LAN origins in dev for the phone.
 2026-12-02 — 1.2 — Prisma 7 + User model, init migration, seed from env, /health checks the database; tests use a separate graphx_hub_test DB.
 2026-12-02 — 1.3a — Session table, /auth/login|logout|me, requireAuth, in-memory login rate limit (5/min/IP); 30-day sliding session cookie.
+2026-12-02 — 1.3b — Login screen, auth guard (redirect + offline retry), Today placeholder with logout; tested on Pavel's phone, session survives closing the tab.
