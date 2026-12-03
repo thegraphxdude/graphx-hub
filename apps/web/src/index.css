@@ -6,8 +6,12 @@
   --color-bg: #0e0f12;
   --color-card: #17181d;
   --color-card-border: #23252c;
+  --color-raised: #1f2127;
   --color-text: #f4f4f5;
+  --color-secondary: #d4d4d8;
   --color-muted: #a1a1aa;
+  --color-faint: #71717a;
+  --color-negative: #fca5a5;
   --color-health: #4ade80;
 }
 
