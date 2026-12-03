@@ -18,14 +18,15 @@ const configured = (process.env.WEB_ORIGIN ?? '')
 // In dev, also accept the web dev server on any private LAN address so the phone works without config.
 const webOrigins: Origin[] = isProd ? configured : [...configured, DEV_LAN_ORIGIN];
 
-const server = createApp({ webOrigins, checkDb: () => checkDb(prisma) }).listen(
-  port,
-  '0.0.0.0',
-  () => {
-    console.log(`API listening on http://localhost:${port}`);
-    console.log(`CORS allowed origins: ${webOrigins.map(String).join(', ')}`);
-  },
-);
+const server = createApp({
+  webOrigins,
+  prisma,
+  checkDb: () => checkDb(prisma),
+  secureCookies: isProd,
+}).listen(port, '0.0.0.0', () => {
+  console.log(`API listening on http://localhost:${port}`);
+  console.log(`CORS allowed origins: ${webOrigins.map(String).join(', ')}`);
+});
 
 function shutdown() {
   server.close();

@@ -9,6 +9,7 @@ afterAll(() => prisma.$disconnect());
 
 const app = createApp({
   webOrigins: ['http://localhost:5173'],
+  prisma,
   checkDb: () => checkDb(prisma),
 });
 
@@ -21,7 +22,11 @@ describe('GET /health', () => {
 
   it('returns 503 { ok: false, db: false } when the database is unreachable', async () => {
     const unreachable = createPrisma('postgresql://nobody:nothing@127.0.0.1:1/none');
-    const downApp = createApp({ webOrigins: [], checkDb: () => checkDb(unreachable) });
+    const downApp = createApp({
+      webOrigins: [],
+      prisma: unreachable,
+      checkDb: () => checkDb(unreachable),
+    });
     const res = await request(downApp).get('/health');
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ ok: false, db: false });
@@ -56,7 +61,11 @@ describe('DEV_LAN_ORIGIN', () => {
   ])('rejects %s', (origin) => expect(DEV_LAN_ORIGIN.test(origin)).toBe(false));
 
   it('lets the phone call the API in dev', async () => {
-    const lanApp = createApp({ webOrigins: [DEV_LAN_ORIGIN], checkDb: async () => true });
+    const lanApp = createApp({
+      webOrigins: [DEV_LAN_ORIGIN],
+      prisma,
+      checkDb: async () => true,
+    });
     const res = await request(lanApp).get('/health').set('Origin', 'http://192.168.2.11:5173');
     expect(res.headers['access-control-allow-origin']).toBe('http://192.168.2.11:5173');
   });
