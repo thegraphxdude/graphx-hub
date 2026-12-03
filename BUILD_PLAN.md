@@ -68,7 +68,7 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 **Done when**
 - `/dev/ui` renders all components at 390 px; components are typed and have no a11y lint errors.
 
-### - [ ] 1.5 App shell + navigation — CHECKPOINT
+### - [x] 1.5 App shell + navigation — CHECKPOINT
 **Tasks**
 - Layout with bottom tab bar (Today, Health, Money, Studio) using lucide icons; active tab uses the section color (Today uses white).
 - Routes: `/today`, `/health/{workout|food|progress|crew}`, `/money/{overview|spending|bills|plan}`, `/studio/{projects|ideas|gear}`.
@@ -375,3 +375,4 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 2026-12-02 — 1.3b — Login screen, auth guard (redirect + offline retry), Today placeholder with logout; tested on Pavel's phone, session survives closing the tab.
 2026-12-02 — 1.4a — Tailwind theme tokens, Inter, Card/SectionHeader/ProgressBar/Ring/Chip/EmptyState/Skeleton, dev-only /dev/ui gallery.
 2026-12-02 — 1.4b — SegmentedControl, Button, NumberInput, BottomSheet (focus trap, Escape, backdrop) added to /dev/ui.
+2026-12-02 — 1.5 — App shell: tab bar, section segments (remembered per session), Quick add sheet + tile placeholders; Android back closes the sheet first; tested on Pavel's phone.
