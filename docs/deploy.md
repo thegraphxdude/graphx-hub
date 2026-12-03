@@ -111,9 +111,79 @@ D.1 is done when both checks pass. The login itself is tested in D.2, once the w
 
 ---
 
+## D.2 — Web app on Vercel (click by click)
+
+Repo settings Vercel reads: `apps/web/vercel.json` (install/build commands, SPA fallback, cache headers)
+and `apps/web/.env.production` (`VITE_API_URL=https://api.thegraphxdude.com`, committed: it isn't a
+secret, it ends up in the app's JavaScript anyway). A production build stops with an error if
+`VITE_API_URL` is missing, so a broken app is never deployed.
+
+You don't need to add any variables in Vercel except `ENABLE_EXPERIMENTAL_COREPACK` below.
+
+### 1. Import the project
+1. **vercel.com** › **Add New…** › **Project**.
+2. Under **Import Git Repository**, find **graphx-hub** › **Import**.
+   If it isn't listed: **Adjust GitHub App Permissions** › **Only select repositories** › add
+   **graphx-hub** › **Save**, then come back.
+3. On the **Configure Project** screen:
+   - **Project Name**: `graphx-hub`
+   - **Root Directory**: **Edit** › pick **apps/web** › **Continue**
+   - **Framework Preset**: **Vite** (should be picked automatically)
+   - **Build and Output Settings**: leave as is. `vercel.json` overrides them
+     (install `pnpm install --frozen-lockfile --filter web...`, build `pnpm run build`, output `dist`).
+   - **Environment Variables**: add one:
+     `ENABLE_EXPERIMENTAL_COREPACK` = `1`
+     (makes Vercel use pnpm 10.24 from `package.json` instead of guessing from the lockfile).
+4. **Deploy**. The first build takes about a minute. You get a `graphx-hub-xxxx.vercel.app` URL.
+   It loads the login screen, but **logging in there will not work**. That's expected: `vercel.app`
+   isn't on the same site as `api.thegraphxdude.com`, so the cookie isn't sent and the API doesn't
+   allow that origin.
+
+### 2. Node version
+1. Project › **Settings** › **Build and Deployment** (or **General**) › **Node.js Version** › **22.x** › **Save**.
+2. Also check **Root Directory** is `apps/web` and **Include files outside the root directory in the
+   Build Step** is **on** (the default; needed for `packages/shared`).
+
+### 3. Custom domain `hub.thegraphxdude.com`
+1. Project › **Settings** › **Domains** › **Add Domain**.
+2. Enter `hub.thegraphxdude.com` › **Add**. If asked, choose **Connect to an environment: Production**
+   (not a redirect).
+3. The DNS for thegraphxdude.com is already managed by Vercel, so the record is created for you and
+   the domain shows **Valid Configuration** within a minute or two (HTTPS certificate is automatic).
+   Don't touch the apex `thegraphxdude.com` entry, which belongs to your other site.
+4. If it shows **Invalid Configuration** after 5 minutes: **vercel.com** › **Domains** ›
+   **thegraphxdude.com** › **DNS Records**, and check there is no old `hub` record that conflicts. Tell
+   Claude what it shows.
+
+### 4. Redeploy so the build picks up the Node version
+**Deployments** › newest › **⋯** › **Redeploy** (without the build cache).
+
+### 5. Check (on your phone, in Chrome)
+1. Open **https://hub.thegraphxdude.com**. The login screen appears.
+2. Log in with the account you seeded in D.1 step 6. You land on **Today**.
+3. Tap **Money**, then **Bills**. Pull down to refresh: the Bills screen loads again (no Vercel 404).
+4. Close Chrome completely (swipe it away), open the hub URL again: you are still logged in.
+5. Optional, on your PC: DevTools › **Application** › **Cookies** › `https://api.thegraphxdude.com`
+   shows `gx_session` with **HttpOnly**, **Secure**, **SameSite Lax**.
+
+D.2 is done when all of these pass.
+
+### If login fails
+- **"Can't reach the server"**: open https://api.thegraphxdude.com/health. If it doesn't show
+  `{"ok":true,"db":true}`, the API is down (Railway › api › Deployments).
+- **Login seems to work but you're sent back to the login screen**: the cookie isn't being sent. Check
+  you're on `hub.thegraphxdude.com` (not the `vercel.app` URL), and Railway › api › Variables ›
+  `WEB_ORIGIN` is exactly `https://hub.thegraphxdude.com` (no trailing slash).
+- **Browser console says "blocked by CORS policy"**: same `WEB_ORIGIN` check as above.
+
+---
+
 ## Later deploys
 - Pushing to `main` redeploys the API only when `apps/api/`, `packages/shared/`, `pnpm-lock.yaml` or `railway.json` change.
 - New migrations apply automatically on start. If a migration fails, the new version never goes live and the old one keeps running.
+- Pushing to `main` redeploys the web app only when `apps/web/`, `packages/shared/`, `pnpm-lock.yaml`,
+  the root `package.json` or `pnpm-workspace.yaml` change (Vercel's `ignoreCommand` in `vercel.json`).
+  Other branches get a preview URL, which can't log in (see D.2 step 1).
 - Step D.4 adds GitHub Actions and turns on Railway's **Wait for CI**, so only green commits deploy.
 
 ## Test the image locally
