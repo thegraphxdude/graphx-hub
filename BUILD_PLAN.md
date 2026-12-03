@@ -9,7 +9,7 @@ Mockups referenced below are in `docs/mockups/` (e.g. `Health · Workout (routin
 
 ## Phase 1 — Foundation
 
-### - [ ] 1.1 Monorepo scaffold
+### - [x] 1.1 Monorepo scaffold
 **Tasks**
 - pnpm workspaces: `apps/web` (Vite React TS), `apps/api` (Express TS), `packages/shared` (TS, Zod).
 - Tailwind in web; ESLint + Prettier; shared `tsconfig` base.
@@ -352,3 +352,4 @@ Privacy      userId, shareWorkouts, sharePRs, shareSteps, shareWeight (default f
 
 ## Progress log
 <!-- Claude Code: add one line per approved step: YYYY-MM-DD — step — short note -->
+2026-12-02 — 1.1 — pnpm monorepo (web/api/shared), Postgres 16 in Docker, lint/typecheck/tests green; API allows LAN origins in dev for the phone.
