@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | API + Postgres | Railway | `https://api.thegraphxdude.com` |
 | Web app (PWA) | Vercel (step D.2) | `https://hub.thegraphxdude.com` |
+| Nightly backups | Railway cron service `backup` → Cloudflare R2 bucket `graphx-hub-backups` (step D.3) | |
 | DNS for thegraphxdude.com | **Vercel** (the domain is registered at GoDaddy, but its nameservers are `ns1/ns2.vercel-dns.com`) | |
 
 Both apps live on subdomains of one domain, so the browser treats them as the same site and the
@@ -28,7 +29,7 @@ Not needed now:
 | --- | --- |
 | `SESSION_SECRET` | Not used. Sessions are random tokens and only their SHA-256 hash is stored, so nothing is signed. |
 | `OFF_USER_AGENT` | Step 2.7 (Open Food Facts proxy). |
-| `STORAGE_*` | Step D.3 (backups) and progress photos. |
+| `STORAGE_*` | Progress photos (later). The backup service has its own `STORAGE_*` variables, see D.3. |
 | `VAPID_*` | Push notifications (later phase). |
 
 `SEED_EMAIL` / `SEED_PASSWORD` are **not** set on Railway. The seed runs once from your PC (step 5).
@@ -178,6 +179,101 @@ D.2 is done when all of these pass.
   you're on `hub.thegraphxdude.com` (not the `vercel.app` URL), and Railway › api › Variables ›
   `WEB_ORIGIN` is exactly `https://hub.thegraphxdude.com` (no trailing slash).
 - **Browser console says "blocked by CORS policy"**: same `WEB_ORIGIN` check as above.
+
+---
+
+## D.3 — Nightly backups to Cloudflare R2 (click by click)
+
+A second Railway service, **backup**, runs every night at **08:00 UTC** (02:00 in Winnipeg in winter,
+03:00 in summer). It dumps the database with `pg_dump` 18, checks the dump is complete, uploads it to a
+private Cloudflare R2 bucket as `graphx-hub/<UTC time>.dump`, and exits. R2 deletes dumps older than
+14 days by itself (lifecycle rule). R2 is a different company from Railway, so a Railway problem can't
+take the backups with it.
+
+Repo files: `ops/backup/` (`Dockerfile`, `backup.sh`, `restore.sh`, `railway.json`).
+
+### 1. Cloudflare R2 bucket
+1. **dash.cloudflare.com** › sign up or log in.
+2. Left menu › **R2 Object Storage** › **Purchase R2 Plan** / **Get started**. Cloudflare asks for a
+   card. The free tier (10 GB, no download fees) covers this many times over: each dump is a few MB.
+3. **Create bucket** › name `graphx-hub-backups` › **Location**: Automatic (or hint *North America*) ›
+   **Default storage class**: Standard › **Create bucket**.
+4. In the bucket › **Settings** › **Object lifecycle rules** › **Add rule**:
+   - **Rule name**: `delete after 14 days`
+   - **Apply to**: prefix `graphx-hub/`
+   - Turn on **Delete uploaded objects** › **after 14 days** › **Save**.
+   (Leave the default rule that aborts unfinished uploads alone.)
+5. Leave **Public access** off. The bucket must stay private.
+
+### 2. R2 access key
+1. **R2 Object Storage** (overview page) › **API** › **Manage API tokens** › **Create Account API token**
+   (or **Create API token**).
+2. **Token name**: `graphx-hub backup`. **Permissions**: **Object Read & Write**.
+   **Specify bucket(s)**: **Apply to specific buckets only** › `graphx-hub-backups`. **TTL**: Forever.
+3. **Create API Token**. The next page shows three values **only once**; keep the tab open:
+   - **Access Key ID**
+   - **Secret Access Key**
+   - the **S3 endpoint** for your account: `https://<account-id>.r2.cloudflarestorage.com`
+     (use it without the bucket name on the end).
+4. Also save them in your password manager. You need them for the restore drill below.
+
+### 3. Railway backup service
+1. Railway project canvas › **+ Create** › **GitHub Repo** › **graphx-hub**. A second service appears.
+   Its first build may start with the API's settings and fail. That's expected and fixed by step 3.
+2. Click it › **Settings** › rename it to **backup**.
+3. **Settings** › **Config-as-code** › **Add file path** › `/ops/backup/railway.json`. The settings then
+   show **Dockerfile** `ops/backup/Dockerfile`, **Cron Schedule** `0 8 * * *`, **Restart policy** Never.
+   Don't add a domain or public networking: this service takes no traffic.
+4. **Variables** › add:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (private network, like the API) |
+   | `STORAGE_ENDPOINT` | the S3 endpoint from step 2 |
+   | `STORAGE_BUCKET` | `graphx-hub-backups` |
+   | `STORAGE_ACCESS_KEY_ID` | Access Key ID from step 2 |
+   | `STORAGE_SECRET_ACCESS_KEY` | Secret Access Key from step 2 |
+
+5. **Deploy** / **Apply changes**. The build takes about a minute. A cron service doesn't run on
+   deploy, only at its scheduled time. If you see a **Run now** button on the service, click it to test straight away.
+   Otherwise check the next morning.
+
+### 4. Check a backup ran
+- Railway › **backup** › **Deployments** (or **Cron Runs**) › the newest run › **Logs** ends with
+  `Backup OK: graphx-hub/2026-12-04T0800Z.dump (NNNN bytes)` and the run shows **Succeeded**.
+- Cloudflare › R2 › `graphx-hub-backups` › **Objects** › folder `graphx-hub/` shows the file.
+- If a run fails, the log says why (`DATABASE_URL is not set`, `Access Denied` = wrong key or bucket,
+  `dump is only N bytes`, …). Railway marks it **Failed**. Check the backup service in Railway now and then.
+
+### 5. Restore drill (do it once now, then every few months)
+This restores the newest backup into a **throwaway Postgres 18 on your PC**. Production isn't touched,
+and it doesn't need Railway's TCP proxy. Docker Desktop must be running.
+
+1. Copy `ops/backup/.env.example` to `ops/backup/.env` and fill in the four `STORAGE_*` values
+   (this file is gitignored).
+2. In PowerShell at the repo root:
+   ```powershell
+   docker build -f ops/backup/Dockerfile -t graphx-backup .
+   docker run -d --rm --name gx-restore -e POSTGRES_PASSWORD=drill -p 5434:5432 postgres:18-alpine
+   Start-Sleep 5
+   docker run --rm --env-file ops/backup/.env graphx-backup restore.sh 'postgresql://postgres:drill@host.docker.internal:5434/postgres'
+   docker exec gx-restore psql -U postgres -c 'select email, "createdAt" from "User";'
+   docker stop gx-restore
+   ```
+3. It prints `Restore OK: <file>.dump` and then your email. That proves the backup is usable.
+   To restore a specific day instead of the newest, add the file name after the URL, e.g.
+   `... '<url>' 2026-12-03T0800Z.dump`.
+
+### Restoring production (only after real data loss)
+This **replaces** everything in the live database with the backup. Anything entered after that
+backup is lost.
+1. Railway › **Postgres** › **Settings** › **Networking** › turn on the **TCP Proxy**, then copy
+   **`DATABASE_PUBLIC_URL`** from **Variables**.
+2. ```powershell
+   docker run --rm --env-file ops/backup/.env graphx-backup restore.sh '<DATABASE_PUBLIC_URL>?sslmode=require' latest --yes-overwrite
+   ```
+3. Turn the TCP Proxy off again. Railway › **api** › **Deployments** › **Redeploy**, so it reconnects cleanly.
+4. Log in at hub.thegraphxdude.com and check your data.
 
 ---
 
